@@ -2,7 +2,7 @@ name: Patientor E2E Tests
 
 on:
   push:
-    branches: [ xmain, xmaster ]
+    branches: [ main, master ]
 
 jobs:
   test:
@@ -59,3 +59,4 @@ jobs:
         name: playwright-report
         path: patientor-tests/playwright-report/
         retention-days: 30
+

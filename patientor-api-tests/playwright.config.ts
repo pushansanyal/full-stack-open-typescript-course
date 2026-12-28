@@ -9,7 +9,7 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   reporter: 'html',
   use: {
-    baseURL: 'http://localhost:3001',
+    baseURL: process.env.API_BASE_URL ?? 'http://localhost:3001',
     trace: 'on-first-retry',
   },
 });

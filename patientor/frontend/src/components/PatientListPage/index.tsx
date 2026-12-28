@@ -1,92 +1,29 @@
-import { useState } from "react";
-import { Box, Table, Button, TableHead, Typography, TableCell, TableRow, TableBody } from '@mui/material';
+import { useState, type Dispatch, type SetStateAction } from 'react';
+import { Link } from 'react-router-dom';
+import { Button, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
 import axios from 'axios';
+import type { PatientFormValues, PublicPatient } from '../../types';
+import AddPatientModal from '../AddPatientModal';
+import patientService from '../../services/patients';
 
-import { PatientFormValues, Patient } from "../../types";
-import AddPatientModal from "../AddPatientModal";
-
-import HealthRatingBar from "../HealthRatingBar";
-
-import patientService from "../../services/patients";
-
-interface Props {
-  patients : Patient[]
-  setPatients: React.Dispatch<React.SetStateAction<Patient[]>>
-}
-
-const PatientListPage = ({ patients, setPatients } : Props ) => {
-
-  const [modalOpen, setModalOpen] = useState<boolean>(false);
+interface Props { patients: PublicPatient[]; setPatients: Dispatch<SetStateAction<PublicPatient[]>> }
+export default function PatientListPage({ patients, setPatients }: Props) {
+  const [open, setOpen] = useState(false);
   const [error, setError] = useState<string>();
-
-  const openModal = (): void => setModalOpen(true);
-
-  const closeModal = (): void => {
-    setModalOpen(false);
-    setError(undefined);
-  };
-
-  const submitNewPatient = async (values: PatientFormValues) => {
+  const submit = async (values: PatientFormValues) => {
     try {
       const patient = await patientService.create(values);
-      setPatients(patients.concat(patient));
-      setModalOpen(false);
+      setPatients(previous => previous.concat(patient)); setOpen(false); setError(undefined);
     } catch (e: unknown) {
-      if (axios.isAxiosError(e)) {
-        if (e?.response?.data && typeof e?.response?.data === "string") {
-          const message = e.response.data.replace('Something went wrong. Error: ', '');
-          console.error(message);
-          setError(message);
-        } else {
-          setError("Unrecognized axios error");
-        }
-      } else {
-        console.error("Unknown error", e);
-        setError("Unknown error");
-      }
+      setError(axios.isAxiosError(e) ? JSON.stringify(e.response?.data ?? e.message) : 'Could not add patient');
     }
   };
+  return <section><Typography variant="h6">Patient list</Typography><Table>
+    <TableHead><TableRow><TableCell>Name</TableCell><TableCell>Gender</TableCell><TableCell>Occupation</TableCell></TableRow></TableHead>
+    <TableBody>{patients.map(p => <TableRow key={p.id}><TableCell><Link to={`/patients/${p.id}`}>{p.name}</Link></TableCell>
+      <TableCell>{p.gender}</TableCell><TableCell>{p.occupation}</TableCell></TableRow>)}</TableBody>
+  </Table><Button variant="contained" onClick={() => setOpen(true)}>Add New Patient</Button>
+    <AddPatientModal modalOpen={open} onClose={() => { setOpen(false); setError(undefined); }}
+      onSubmit={values => { void submit(values); }} error={error} /></section>;
+}
 
-  return (
-    <div className="App">
-      <Box>
-        <Typography align="center" variant="h6">
-          Patient list
-        </Typography>
-      </Box>
-      <Table sx={{ marginBottom: "1em" }}>
-        <TableHead>
-          <TableRow>
-            <TableCell>Name</TableCell>
-            <TableCell>Gender</TableCell>
-            <TableCell>Occupation</TableCell>
-            <TableCell>Health Rating</TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {Object.values(patients).map((patient: Patient) => (
-            <TableRow key={patient.id}>
-              <TableCell>{patient.name}</TableCell>
-              <TableCell>{patient.gender}</TableCell>
-              <TableCell>{patient.occupation}</TableCell>
-              <TableCell>
-                <HealthRatingBar showText={false} rating={1} />
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-      <AddPatientModal
-        modalOpen={modalOpen}
-        onSubmit={submitNewPatient}
-        error={error}
-        onClose={closeModal}
-      />
-      <Button variant="contained" onClick={() => openModal()}>
-        Add New Patient
-      </Button>
-    </div>
-  );
-};
-
-export default PatientListPage;

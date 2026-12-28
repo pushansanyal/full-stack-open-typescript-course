@@ -1,0 +1,27 @@
+{
+  "name": "healthapp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "calculateBmi": "node src/bmiCalculator.ts",
+    "calculateExercises": "node src/exerciseCalculator.ts",
+    "start": "node src/index.ts",
+    "dev": "node --watch src/index.ts",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "express": "^5.2.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "@types/node": "^24.0.0",
+    "@types/express": "^5.0.6",
+    "eslint": "^9.39.4",
+    "@eslint/js": "^9.39.4",
+    "typescript-eslint": "^8.57.1",
+    "globals": "^17.4.0"
+  }
+}
+
